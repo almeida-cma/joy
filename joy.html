@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>APS - Quiz de Engenharia de Software e Segurança</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            color: #f0f0f0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.3);
+            overflow: hidden;
+            padding: 1.5rem 2rem 2rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.9rem;
+            margin-bottom: 0.25rem;
+            background: linear-gradient(135deg, #FFF9C4, #FFE0B2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .sub {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            border-bottom: 1px dashed rgba(255,215,0,0.4);
+            padding-bottom: 0.8rem;
+        }
+
+        .progress-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 1.8rem;
+            gap: 0.5rem;
+            background: rgba(0,0,0,0.3);
+            padding: 0.8rem 1.2rem;
+            border-radius: 60px;
+        }
+
+        .badge {
+            background: #2c3e50;
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .score {
+            background: #f39c12;
+            color: #2c2c2c;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-weight: bold;
+        }
+
+        .question-card {
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 8px solid #ffb347;
+            transition: all 0.2s;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .option {
+            background: rgba(255,255,240,0.1);
+            border-radius: 60px;
+            padding: 0.7rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .option:hover {
+            background: rgba(255,193,7,0.25);
+            transform: translateX(6px);
+            border-color: #ffb347;
+        }
+
+        .option.selected {
+            background: #2c5f2d;
+            border-color: #ffd966;
+            box-shadow: 0 0 5px #ffd966;
+        }
+
+        .option-letter {
+            font-weight: bold;
+            background: #1e2a36;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            font-size: 1.1rem;
+        }
+
+        .option-text {
+            font-size: 1rem;
+            line-height: 1.3;
+        }
+
+        .feedback {
+            margin-top: 0.8rem;
+            padding: 0.6rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            background: rgba(0,0,0,0.4);
+            border-left: 4px solid #aaa;
+        }
+
+        .feedback.correct {
+            border-left-color: #2ecc71;
+            color: #d5f5e3;
+        }
+
+        .feedback.wrong {
+            border-left-color: #e74c3c;
+            color: #fadbd8;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #ffb347;
+            border: none;
+            padding: 0.7rem 1.8rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+            color: #1e2a36;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            background: #ff9f1c;
+            transform: scale(0.97);
+        }
+
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+            transform: none;
+        }
+
+        .finish-area {
+            text-align: center;
+            margin-top: 2rem;
+            background: rgba(0,0,0,0.45);
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+        }
+
+        .certificate-card {
+            background: linear-gradient(145deg, #f9f3e3, #fff5e6);
+            color: #2c3e2f;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: center;
+            border: 2px dashed #d4af37;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .certificate-card h3 {
+            font-size: 1.7rem;
+            margin-bottom: 0.5rem;
+            color: #b8860b;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .name-input-area {
+            background: rgba(0,0,0,0.5);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .name-input-area input {
+            padding: 0.8rem 1.2rem;
+            font-size: 1rem;
+            border-radius: 50px;
+            border: none;
+            width: 80%;
+            max-width: 300px;
+            text-align: center;
+            background: #fff;
+            margin: 0.5rem 0;
+        }
+
+        .btn-generate {
+            background: #27ae60;
+            color: white;
+            margin-top: 0.5rem;
+        }
+
+        .btn-generate:hover {
+            background: #2ecc71;
+        }
+
+        .print-btn {
+            background: #3498db;
+            color: white;
+            margin: 0.5rem;
+        }
+
+        .restart-btn {
+            background: #e67e22;
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            margin-top: 2rem;
+            opacity: 0.7;
+        }
+
+        .cert-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 0.8rem 0;
+            color: #2c5f2d;
+            word-break: break-word;
+        }
+
+        .cert-number {
+            font-size: 0.8rem;
+            color: #888;
+            font-family: monospace;
+        }
+
+        @media (max-width: 680px) {
+            .container {
+                padding: 1rem;
+            }
+            .question-text {
+                font-size: 1.1rem;
+            }
+            .cert-name {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <h1>📘 APS - Qualificação Profissional</h1>
+    <div class="sub">Engenharia de Requisitos · Segurança · Modelagem de Sistemas</div>
+
+    <div class="progress-area">
+        <span class="badge" id="questionCounter">Questão 1 / 10</span>
+        <span class="score" id="scoreDisplay">✅ Pontuação: 0</span>
+    </div>
+
+    <div id="quizPanel"></div>
+    <div id="finalPanel" class="hidden"></div>
+</div>
+
+<script>
+    // ------------------------------------------------------------
+    // QUESTÕES (com contexto correto na questão 9)
+    // ------------------------------------------------------------
+    const questions = [
+        {
+            text: "Com base no cenário: sistema sem mecanismos eficientes de autenticação e autorização. Qual ação é MAIS eficaz para melhorar a segurança dos dados?",
+            options: [
+                "A) Implementar um sistema de backup regular para evitar perda de dados.",
+                "B) Restringir o acesso aos dados com um sistema robusto de autenticação e autorização de usuários.",
+                "C) Migrar todos os dados para a nuvem, confiando na segurança do provedor.",
+                "D) Investir em hardware mais moderno para aumentar a velocidade."
+            ],
+            correct: "B"
+        },
+        {
+            text: "Qual é uma das principais técnicas que pode ser utilizada para identificar os requisitos dos usuários no processo de coleta de requisitos?",
+            options: [
+                "A) Ignorar as opiniões dos usuários e seguir apenas as melhores práticas.",
+                "B) Realizar análise de código-fonte.",
+                "C) Realizar testes de software extensivos.",
+                "D) Realizar workshops de brainstorming com os usuários."
+            ],
+            correct: "D"
+        },
+        {
+            text: "Qual é um dos principais objetivos da modelagem de sistemas durante o desenvolvimento de software?",
+            options: [
+                "A) Definir a linguagem de programação a ser utilizada.",
+                "B) Criar um plano de gerenciamento de projetos.",
+                "C) Identificar os principais stakeholders do projeto.",
+                "D) Representar visualmente a estrutura e o comportamento do sistema."
+            ],
+            correct: "D"
+        },
+        {
+            text: "Qual é uma característica fundamental do modelo Cascata no desenvolvimento de sistemas?",
+            options: [
+                "A) Flexibilidade para acomodar mudanças de requisitos a qualquer momento.",
+                "B) Ênfase na documentação em detrimento do código-fonte.",
+                "C) Fases sequenciais, com cada fase dependendo da conclusão da anterior.",
+                "D) Abordagem iterativa, em que as fases são repetidas várias vezes."
+            ],
+            correct: "C"
+        },
+        {
+            text: "Qual é uma das principais vantagens de realizar entrevistas com os usuários durante o processo de coleta de requisitos?",
+            options: [
+                "A) Reduzir a interação com os stakeholders.",
+                "B) Economizar tempo e recursos.",
+                "C) Evitar a necessidade de documentação.",
+                "D) Obter insights diretos das necessidades e expectativas dos usuários."
+            ],
+            correct: "D"
+        },
+        {
+            text: "Diante do cenário: cliente solicita sistema de gerenciamento de estoque para lojas com necessidades específicas. Qual o principal objetivo do analista?",
+            options: [
+                "A) Desenvolver imediatamente o sistema de gerenciamento de estoque.",
+                "B) Coletar os requisitos do cliente de maneira detalhada e estruturada.",
+                "C) Escolher a linguagem de programação mais adequada.",
+                "D) Comprar novos equipamentos para a equipe de desenvolvimento."
+            ],
+            correct: "B"
+        },
+        {
+            text: "Qual é a abordagem mais adequada para lidar com falta de alinhamento entre necessidades dos usuários e capacidades técnicas?",
+            options: [
+                "A) Contratar uma equipe de desenvolvimento externa.",
+                "B) Facilitar uma comunicação aberta para encontrar um equilíbrio entre necessidades e capacidades.",
+                "C) Priorizar todos os desejos do cliente e todos os requisitos dos usuários.",
+                "D) Priorizar apenas as necessidades da equipe de Tecnologia."
+            ],
+            correct: "B"
+        },
+        {
+            text: "Qual é a principal vantagem de utilizar diagramas UML (ex: diagramas de atividade) na representação dos processos internos de RH?",
+            options: [
+                "A) Evitar a necessidade de analisar os requisitos detalhadamente.",
+                "B) Fornecer uma representação visual clara dos fluxos de trabalho e das interações.",
+                "C) Simplificar a documentação dos processos, tornando-a mais acessível.",
+                "D) Reduzir a necessidade de entrevistar os funcionários do RH."
+            ],
+            correct: "B"
+        },
+        {   // QUESTÃO 9 COM CONTEXTO DO SISTEMA DE RH (processos bem definidos)
+            text: "No projeto de sistema de RH, os processos internos foram mapeados com diagramas UML e os requisitos estão bem definidos. O setor de RH sugeriu modelo Agile, mas a equipe de TI propôs Cascata. Qual a principal diferença entre os modelos e qual escolher, considerando que os requisitos do RH são estáveis e bem documentados?",
+            options: [
+                "A) O modelo Cascata é mais adequado para projetos com requisitos estáveis e bem definidos, enquanto o Agile é mais flexível para mudanças. Considerando os processos de RH bem definidos, o modelo Cascata é mais apropriado.",
+                "B) O modelo Cascata é mais flexível e adaptável, enquanto o Agile é estruturado e sequencial. Para RH, o Agile é melhor.",
+                "C) Ambos os modelos são idênticos em termos de abordagem, não há diferença prática.",
+                "D) O modelo Cascata não permite documentação, já o Agile exige documentação extensiva. Para RH, nenhum serve."
+            ],
+            correct: "A"
+        },
+        {
+            text: "Qual a melhor abordagem para coletar, organizar e priorizar requisitos dispersos (documentos, e-mails)?",
+            options: [
+                "A) Delegar a responsabilidade a diferentes membros da equipe.",
+                "B) Priorizar com base na opinião da equipe de desenvolvimento.",
+                "C) Realizar uma análise detalhada de todos os requisitos e documentá-los em um único local.",
+                "D) Ignorar os requisitos dispersos e focar apenas nos requisitos iniciais."
+            ],
+            correct: "C"
+        }
+    ];
+
+    // Estado do quiz
+    let userAnswers = new Array(questions.length).fill(null);
+    let answerStatus = new Array(questions.length).fill(false);
+    let currentIndex = 0;
+    let quizFinished = false;
+    let totalScore = 0;
+
+    const quizPanel = document.getElementById('quizPanel');
+    const finalPanel = document.getElementById('finalPanel');
+    const questionCounterSpan = document.getElementById('questionCounter');
+    const scoreDisplaySpan = document.getElementById('scoreDisplay');
+
+    function updateScoreUI() {
+        totalScore = answerStatus.filter(v => v === true).length;
+        scoreDisplaySpan.innerText = `✅ Pontuação: ${totalScore} / ${questions.length}`;
+    }
+
+    function renderCurrentQuestion() {
+        if (quizFinished) return;
+
+        const q = questions[currentIndex];
+        const selectedLetter = userAnswers[currentIndex];
+
+        let optionsHtml = '';
+        q.options.forEach((opt, idx) => {
+            const letter = String.fromCharCode(65 + idx);
+            const isSelected = (selectedLetter === letter);
+            const selectedClass = isSelected ? 'selected' : '';
+            optionsHtml += `
+                <div class="option ${selectedClass}" data-letter="${letter}">
+                    <div class="option-letter">${letter}</div>
+                    <div class="option-text">${escapeHtml(opt)}</div>
+                </div>
+            `;
+        });
+
+        let feedbackHtml = '';
+        if (selectedLetter !== null) {
+            const isCorrect = (selectedLetter === q.correct);
+            const feedbackClass = isCorrect ? 'correct' : 'wrong';
+            const msg = isCorrect ? '✔️ Resposta correta!' : `❌ Resposta incorreta. A correta é: ${q.correct}) ${getOptionPreview(q, q.correct)}`;
+            feedbackHtml = `<div class="feedback ${feedbackClass}">${msg}</div>`;
+        }
+
+        const html = `
+            <div class="question-card">
+                <div class="question-text">${currentIndex+1}. ${escapeHtml(q.text)}</div>
+                <div class="options" id="optionsContainer">
+                    ${optionsHtml}
+                </div>
+                ${feedbackHtml}
+                <div class="nav-buttons">
+                    <button id="prevBtn" ${currentIndex === 0 ? 'disabled' : ''}>◀ Anterior</button>
+                    <button id="nextBtn">${currentIndex === questions.length-1 ? 'Finalizar' : 'Próxima ▶'}</button>
+                </div>
+            </div>
+        `;
+
+        quizPanel.innerHTML = html;
+
+        const optionDivs = document.querySelectorAll('.option');
+        optionDivs.forEach(div => {
+            div.addEventListener('click', () => {
+                if (quizFinished) return;
+                const letter = div.getAttribute('data-letter');
+                userAnswers[currentIndex] = letter;
+                answerStatus[currentIndex] = (letter === q.correct);
+                updateScoreUI();
+                renderCurrentQuestion();
+            });
+        });
+
+        document.getElementById('prevBtn')?.addEventListener('click', () => {
+            if (currentIndex > 0 && !quizFinished) {
+                currentIndex--;
+                renderCurrentQuestion();
+                updateCounter();
+            }
+        });
+        document.getElementById('nextBtn')?.addEventListener('click', () => {
+            if (quizFinished) return;
+            if (currentIndex === questions.length - 1) {
+                finalizeQuiz();
+            } else {
+                if (currentIndex < questions.length - 1) {
+                    currentIndex++;
+                    renderCurrentQuestion();
+                    updateCounter();
+                }
+            }
+        });
+        updateCounter();
+    }
+
+    function getOptionPreview(q, letter) {
+        const idx = letter.charCodeAt(0) - 65;
+        if (idx >= 0 && idx < q.options.length) {
+            const fullText = q.options[idx];
+            return fullText.length > 60 ? fullText.substring(0, 57) + '...' : fullText;
+        }
+        return '';
+    }
+
+    function updateCounter() {
+        if (!quizFinished) {
+            questionCounterSpan.innerText = `Questão ${currentIndex+1} / ${questions.length}`;
+        }
+    }
+
+    function finalizeQuiz() {
+        quizFinished = true;
+        updateScoreUI();
+        const finalScore = totalScore;
+        const totalQuestions = questions.length;
+        const percentage = Math.round((finalScore / totalQuestions) * 100);
+        const approved = (percentage >= 60);
+        const certNumber = 'APS-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+        const currentDate = new Date().toLocaleDateString('pt-BR');
+
+        let resultHtml = `
+            <div class="finish-area">
+                <h2>🏆 Resultado Final</h2>
+                <p>Você acertou <strong>${finalScore}</strong> de ${totalQuestions} questões (${percentage}%).</p>
+                ${!approved ? `<p style="color:#f5b7b1; margin-top:1rem;">🔁 Para obter o certificado é necessário pelo menos 60% de acertos.</p><button id="restartQuizBtn" class="restart-btn" style="margin-top:1rem;">🔄 Refazer Avaliação</button>` : ''}
+                
+                <div id="certificateContainer" ${!approved ? 'class="hidden"' : ''}>
+                    <div class="certificate-card" id="certificateForCapture">
+                        <h3>📜 CERTIFICADO DE CONCLUSÃO</h3>
+                        <div class="cert-number">Nº ${certNumber}</div>
+                        <div class="cert-name" id="certNameDisplay">[NOME DO PARTICIPANTE]</div>
+                        <p>concluiu a avaliação de conhecimentos em</p>
+                        <p style="font-weight:bold; font-size:1.1rem;">Engenharia de Requisitos & Segurança de Dados</p>
+                        <p>com aproveitamento de <strong>${percentage}%</strong> (${finalScore}/${totalQuestions} acertos).</p>
+                        <p style="margin-top:1.5rem;">Emitido via <strong>APS - Trabalho_APS_1</strong></p>
+                        <p><small>Data: ${currentDate}</small></p>
+                        <div style="margin-top:1rem; border-top:1px solid #d4af37; padding-top:0.8rem;">
+                            <span style="font-family:monospace;">● Certificado de Qualificação ●</span>
+                        </div>
+                    </div>
+                    
+                    <div class="name-input-area">
+                        <h4>✍️ Personalize seu certificado</h4>
+                        <input type="text" id="participantName" placeholder="Digite seu nome completo" maxlength="80">
+                        <br>
+                        <button id="generateNameBtn" class="btn-generate">✅ Atualizar Certificado</button>
+                        <div style="margin-top: 1rem;">
+                            <button id="printCertBtn" class="print-btn">🖨️ Imprimir / Salvar PDF</button>
+                            <button id="restartQuizBtnFinal" class="restart-btn">🔄 Refazer Avaliação</button>
+                        </div>
+                        <p style="font-size:0.75rem; margin-top:1rem;">✨ Após personalizar, você pode imprimir ou salvar como PDF para compor seu portfólio.</p>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        quizPanel.classList.add('hidden');
+        finalPanel.classList.remove('hidden');
+        finalPanel.innerHTML = resultHtml;
+
+        if (approved) {
+            const nameInput = document.getElementById('participantName');
+            const certNameSpan = document.getElementById('certNameDisplay');
+            const generateBtn = document.getElementById('generateNameBtn');
+            
+            if (generateBtn && nameInput && certNameSpan) {
+                generateBtn.addEventListener('click', () => {
+                    let nome = nameInput.value.trim();
+                    if (nome === "") {
+                        nome = "PARTICIPANTE";
+                    }
+                    certNameSpan.innerText = nome.toUpperCase();
+                });
+            }
+            
+            const printBtn = document.getElementById('printCertBtn');
+            if (printBtn) {
+                printBtn.addEventListener('click', () => {
+                    let nomeExibido = document.getElementById('certNameDisplay').innerText;
+                    if (nomeExibido === "[NOME DO PARTICIPANTE]") {
+                        alert("Por favor, digite seu nome no campo acima antes de imprimir.");
+                        return;
+                    }
+                    const certElement = document.getElementById('certificateForCapture');
+                    const printWindow = window.open('', '_blank');
+                    printWindow.document.write(`
+                        <html>
+                        <head>
+                            <title>Certificado_APS_${nomeExibido.replace(/[^a-z0-9]/gi, '_')}</title>
+                            <style>
+                                body { font-family: 'Segoe UI', Arial, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: white; padding: 2rem; margin: 0; }
+                                .cert-print { max-width: 750px; margin: 0 auto; border: 2px solid #d4af37; padding: 2rem; border-radius: 20px; background: linear-gradient(145deg, #f9f3e3, #fff5e6); text-align: center; }
+                                h3 { color: #b8860b; font-size: 1.8rem; }
+                                .cert-name-print { font-size: 1.8rem; font-weight: bold; margin: 1rem 0; color: #2c5f2d; }
+                                @media print {
+                                    body { padding: 0; }
+                                    .cert-print { box-shadow: none; border: 1px solid #ccc; }
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="cert-print">
+                                ${certElement.outerHTML}
+                            </div>
+                            <script>
+                                window.onload = function() { window.print(); setTimeout(function(){ window.close(); }, 500); };
+                            <\/script>
+                        </body>
+                        </html>
+                    `);
+                    printWindow.document.close();
+                });
+            }
+            
+            const restartBtn = document.getElementById('restartQuizBtnFinal');
+            if (restartBtn) restartBtn.addEventListener('click', () => restartQuiz());
+        } else {
+            const restartBtn = document.getElementById('restartQuizBtn');
+            if (restartBtn) restartBtn.addEventListener('click', () => restartQuiz());
+        }
+    }
+
+    function restartQuiz() {
+        userAnswers = new Array(questions.length).fill(null);
+        answerStatus = new Array(questions.length).fill(false);
+        currentIndex = 0;
+        quizFinished = false;
+        totalScore = 0;
+        updateScoreUI();
+        quizPanel.classList.remove('hidden');
+        finalPanel.classList.add('hidden');
+        renderCurrentQuestion();
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function init() {
+        renderCurrentQuestion();
+        updateScoreUI();
+    }
+
+    init();
+</script>
+<footer>APS - Engenharia de Software | Requisitos, Segurança e Modelagem | Certificado mediante 60% de acertos</footer>
+</body>
+</html>
